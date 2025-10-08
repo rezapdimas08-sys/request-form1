@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Open Turnover & Request Form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background-color: #f1f1f1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.container {
+  background: white;
+  padding: 20px 25px;
+  border-radius: 10px;
+  width: 340px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+h2 {
+  text-align: center;
+  font-size: 18px;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: 500;
+}
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.message-box {
+  margin-top: 10px;
+  background: #f9f9f9;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  color: #333;
+  border: 1px solid #e1e1e1;
+  white-space: pre-line;
+}
+button {
+  width: 100%;
+  background: #0078D4;
+  color: white;
+  border: none;
+  padding: 10px;
+  margin-top: 15px;
+  border-radius: 5px;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover {
+  background: #005a9e;
+}
+.copy-notice {
+  display: none;
+  text-align: center;
+  color: green;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.warning {
+  color: red;
+  font-style: italic;
+  margin-top: 5px;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Form Request Support</h2>
+
+  <label for="category">Pilih Jenis Permintaan:</label>
+  <select id="category">
+    <option value="">-- Pilih --</option>
+    <option value="reset">Reset Password</option>
+    <option value="turnover">Turn Over</option>
+    <option value="lock">Lock Balance</option>
+    <option value="bonus">Bonus Expired</option>
+  </select>
+
+  <div id="form-area"></div>
+
+  <button id="copyBtn">Copy</button>
+  <div class="copy-notice" id="copyNotice">✅ Teks berhasil disalin!</div>
+</div>
+
+<script>
+const category = document.getElementById('category');
+const formArea = document.getElementById('form-area');
+const copyBtn = document.getElementById('copyBtn');
+const copyNotice = document.getElementById('copyNotice');
+
+const asetOptions = `
+  <option value="">-- Pilih Aset --</option>
+  <option>P7G</option>
+  <option>PGK</option>
+  <option>PGT</option>
+  <option>PGD</option>
+  <option>88C</option>
+  <option>SL3</option>
+  <option>USL</option>
+  <option>PGW</option>
+`;
+
+category.addEventListener('change', () => {
+  const val = category.value;
+  formArea.innerHTML = '';
+  if (val === 'turnover') {
+    formArea.innerHTML = `
+      <label>ID:</label><input id="userId" type="text">
+      <label>Aset:</label><select id="asett">${asetOptions}</select>
+      <div class="message-box">Please help me open the turnover, it's already past 1x turnover Capt</div>
+    `;
+  } else if (val === 'lock') {
+    formArea.innerHTML = `
+      <label>ID:</label><input id="userId" type="text">
+      <label>Aset:</label><select id="asett">${asetOptions}</select>
+      <div class="message-box">bantu pindah saldo ke lock balance</div>
+    `;
+  } else if (val === 'bonus') {
+    formArea.innerHTML = `
+      <label>ID:</label><input id="userId" type="text">
+      <label>Aset:</label><select id="asett">${asetOptions}</select>
+      <div class="message-box">bantu extend bonus expired</div>
+    `;
+  } else if (val === 'reset') {
+    formArea.innerHTML = `
+      <label>Pilih Jenis Reset:</label>
+      <select id="resetType">
+        <option value="">-- Pilih Jenis --</option>
+        <option value="format">Member Format</option>
+      </select>
+      <div id="resetForm"></div>
+    `;
+    document.getElementById('resetType').addEventListener('change', (e) => {
+      const rt = e.target.value;
+      const rf = document.getElementById('resetForm');
+      rf.innerHTML = '';
+      if (rt === 'format') {
+        rf.innerHTML = `
+          <label>ID:</label><input id="userId" type="text">
+          <label>Aset:</label><select id="asett">${asetOptions}</select>
+          <label>From:</label><input id="from" type="text">
+          <label>To Bank:</label><input id="toBank" type="text">
+          <label>Main Wallet:</label><input id="wallet" placeholder="ex: 1.00 [0.00]">
+          <div id="walletWarning" class="warning hidden">*minta data KTP member*</div>
+          <label>Officer:</label>
+          <select id="officer">
+            <option value="Dimas Reza Pangestu">Dimas Reza Pangestu</option>
+            <option value="Manual">Isi Manual</option>
+          </select>
+          <input type="text" id="officerManual" class="hidden" placeholder="Tulis nama officer">
+          <label>Note:</label><input id="note" type="text">
+        `;
+        const officer = document.getElementById('officer');
+        const officerManual = document.getElementById('officerManual');
+        officer.addEventListener('change', () => {
+          if (officer.value === 'Manual') {
+            officerManual.classList.remove('hidden');
+            officerManual.value = '';
+          } else {
+            officerManual.classList.add('hidden');
+            officerManual.value = officer.value;
+          }
+        });
+      }
+    });
+  }
+});
+
+copyBtn.addEventListener('click', () => {
+  const type = category.value;
+  if (!type) { alert('Pilih kategori dulu'); return; }
+  let text = '';
+
+  if (type === 'turnover' || type === 'lock' || type === 'bonus') {
+    const id = document.getElementById('userId')?.value.trim();
+    const aset = document.getElementById('asett')?.value;
+    const msg = document.querySelector('.message-box')?.innerText;
+    if (!id || !aset) { alert('Isi ID dan pilih Aset'); return; }
+    text = `${id} - ${aset}\n\n${msg}`;
+  } else if (type === 'reset') {
+    const rt = document.getElementById('resetType')?.value;
+    if (!rt) { alert('Pilih jenis reset'); return; }
+
+    const id = document.getElementById('userId')?.value.trim();
+    const aset = document.getElementById('asett')?.value;
+    const from = document.getElementById('from')?.value;
+    const to = document.getElementById('toBank')?.value;
+    let wallet = document.getElementById('wallet')?.value.trim();
+    let officer = document.getElementById('officer')?.value;
+    const officerManual = document.getElementById('officerManual')?.value;
+    if (officer === 'Manual' && officerManual) officer = officerManual;
+    const note = document.getElementById('note')?.value;
+
+    if (!id || !aset || !from || !to || !wallet) { alert('Isi semua field yang diperlukan'); return; }
+
+    const numericWallet = parseFloat(wallet.replace(/[^0-9.]/g, ''));
+    const walletWarning = document.getElementById('walletWarning');
+    walletWarning.classList.add('hidden');
+    if (aset === 'PGT' && numericWallet > 500000) {
+      alert('Nilai Main Wallet PGT tidak boleh di atas 500.000!');
+      return;
+    }
+    if (aset !== 'PGT' && numericWallet > 500) {
+      walletWarning.classList.remove('hidden');
+    }
+
+    text = `Hi team Please help to Rest Password
+Id : ${id}
+Aset : ${aset}
+From : \t${from}
+To Bank : ${to}
+Main Wallet : ${wallet}
+Officer : ${officer}
+Note : ${note}`;
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    copyNotice.style.display = 'block';
+    setTimeout(() => copyNotice.style.display = 'none', 1500);
+  });
+});
+</script>
+
+</body>
+</html>
